@@ -1,0 +1,81 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "Bhumi",
+  "theme": "luma",
+  "colors": {
+    "primary": "#88c6a4",
+    "light": "#244c34",
+    "dark": "#bfdece"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/AdarshDayalan/bhumi"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Docs",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "For Consumers",
+            "pages": [
+              "consumers/discovering-farms",
+              "consumers/favorites-and-orders"
+            ]
+          },
+          {
+            "group": "For Farmers",
+            "pages": [
+              "farmers/getting-started",
+              "farmers/managing-products",
+              "farmers/orders",
+              "farmers/ai-assistant"
+            ]
+          },
+          {
+            "group": "Developer Guide",
+            "pages": [
+              "developers/authentication",
+              "developers/quickstart",
+              "developers/pricing",
+              "developers/mcp-setup"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "REST API",
+            "pages": [
+              "api/overview",
+              "api/search",
+              "api/farms",
+              "api/products",
+              "api/stats",
+              "api/errors"
+            ]
+          },
+          {
+            "group": "MCP Tools",
+            "pages": [
+              "mcp/overview",
+              "mcp/read-tools",
+              "mcp/resources"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

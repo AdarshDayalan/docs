@@ -1,0 +1,91 @@
+---
+title: "Orders"
+description: "Receive and manage customer orders, view order details, and update order status through fulfillment."
+---
+
+When a customer places an order for your farm's products, it appears in the **Orders** section of your dashboard. You receive a notification and can view, confirm, and fulfill each order from there.
+
+## Receiving orders
+
+New orders arrive with a **pending** status. Bhumi will notify you when a new order comes in. In your dashboard, pending orders are highlighted so they stand out from orders already in progress.
+
+Orders are listed from newest to oldest. You can filter by status using the tabs at the top of the Orders page: All, Pending, Confirmed, Ready, and Completed.
+
+<Tip>
+  If you'd prefer not to manually approve every order, you can enable **Auto-approve orders** in your farm settings. With auto-approve on, new orders move directly to confirmed without requiring your action.
+</Tip>
+
+## Viewing order details
+
+Click any order to see its full details:
+
+| Detail | Description |
+|---|---|
+| **Customer name** | The name on the customer's account. |
+| **Customer email** | The customer's email address. |
+| **Customer phone** | The customer's phone number, if they provided one. |
+| **Items** | Each product ordered, the quantity, the unit price at the time of order, and any product variants. |
+| **Order total** | The sum of all items. Delivery fees, if applicable, are shown separately. |
+| **Fulfillment method** | How the customer expects to receive their order — farm pickup, local delivery, or farmers market. |
+| **Pickup or delivery time** | The requested pickup or delivery time, if provided. |
+| **Delivery address** | The delivery address for delivery orders. |
+| **Customer notes** | Any special instructions the customer included with their order. |
+| **Payment info** | Whether the order has been paid, and when. |
+
+You can also print a packing slip for any order from the order detail view.
+
+## Order status
+
+Every order moves through a defined set of statuses. You advance an order manually by clicking the action buttons on the order card.
+
+```
+pending → confirmed → ready → completed
+```
+
+Any order that is pending, confirmed, or ready can also be moved to **cancelled**.
+
+<CardGroup cols={2}>
+  <Card title="Pending" icon="clock">
+    The order has been placed and is waiting for you to review. No action has been taken yet.
+  </Card>
+  <Card title="Confirmed" icon="check">
+    You've accepted the order. The customer is notified that their order is being prepared.
+  </Card>
+  <Card title="Ready" icon="truck">
+    The order is packed and ready for pickup or delivery. The customer is notified to come collect their order, or that delivery is on the way.
+  </Card>
+  <Card title="Completed" icon="circle-check">
+    The order has been picked up or delivered. This is the final state for a fulfilled order.
+  </Card>
+</CardGroup>
+
+### Updating order status
+
+From any order card, the available actions depend on the current status:
+
+| Current status | Available actions |
+|---|---|
+| Pending | **Accept** (moves to confirmed) · **Decline** (moves to cancelled) |
+| Confirmed | **Mark Ready** (moves to ready) · **Cancel** (moves to cancelled) |
+| Ready | **Complete** (moves to completed) · **Cancel** (moves to cancelled) |
+| Completed | No further actions |
+| Cancelled | No further actions |
+
+## Cancelling an order
+
+You can cancel any order that is pending, confirmed, or ready. When you cancel, you can provide a reason — this is shared with the customer so they understand what happened.
+
+Common cancellation reasons include:
+
+- A product sold out after the order was placed
+- You are unable to fulfill the order on the requested date
+- The customer requested a cancellation
+- Delivery to the customer's address is not possible
+
+<Warning>
+  Once an order is marked as **completed** or **cancelled**, it cannot be changed. Make sure the status accurately reflects what happened before taking that final step.
+</Warning>
+
+## Item-level availability
+
+If only some items in an order are available (for example, a product sold out between when the order was placed and when you're packing it), you can mark individual items as unavailable before confirming or completing the order. The order total updates automatically to reflect only the items you can fulfill.

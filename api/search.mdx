@@ -1,0 +1,186 @@
+---
+title: "Search"
+description: "Find farms near a geographic coordinate using GET /v1/search. Supports radius, product filters, certifications, and text search."
+---
+
+The `/v1/search` endpoint returns farms within a geographic radius of a given coordinate. Results are sorted by distance from your origin point and include a computed `distance_mi` field on every record.
+
+```
+GET https://api.bhumifarms.co/v1/search
+```
+
+## Parameters
+
+### Required
+
+<ParamField query="lat" type="number" required>
+  Latitude of the origin point (decimal degrees). Example: `33.08`.
+</ParamField>
+
+<ParamField query="lng" type="number" required>
+  Longitude of the origin point (decimal degrees). Example: `-96.54`.
+</ParamField>
+
+### Optional
+
+<ParamField query="radius" type="number" default="25">
+  Search radius in miles. Minimum `1`, maximum `100`. Values outside this range are clamped.
+</ParamField>
+
+<ParamField query="products" type="string">
+  Comma-separated list of product names to filter by. Only farms that carry at least one of the listed products are returned. Example: `grass-fed beef,pastured eggs`.
+</ParamField>
+
+<ParamField query="categories" type="string">
+  Comma-separated list of product categories. Example: `meat,dairy`.
+</ParamField>
+
+<ParamField query="certifications" type="string">
+  Comma-separated list of certifications. Only farms holding at least one of the listed certifications are returned. Example: `USDA Organic,Animal Welfare Approved`.
+</ParamField>
+
+<ParamField query="q" type="string">
+  Free-text search term matched against farm name, city, and state. Maximum 120 characters.
+</ParamField>
+
+<ParamField query="page" type="number" default="1">
+  Page number for paginated results. Minimum `1`.
+</ParamField>
+
+<ParamField query="per_page" type="number" default="20">
+  Number of results per page. Minimum `1`, maximum `100`.
+</ParamField>
+
+<Note>
+The `total` field in `meta` is always `null` for search requests. Use `has_more` to determine whether additional pages exist.
+</Note>
+
+## Example request
+
+<CodeGroup>
+
+```bash cURL
+curl "https://api.bhumifarms.co/v1/search?lat=33.08&lng=-96.54&radius=25&products=grass-fed%20beef,pastured%20eggs" \
+  -H "X-API-Key: bh_live_your_key_here"
+```
+
+```javascript JavaScript
+const params = new URLSearchParams({
+  lat: "33.08",
+  lng: "-96.54",
+  radius: "25",
+  products: "grass-fed beef,pastured eggs",
+});
+
+const response = await fetch(
+  `https://api.bhumifarms.co/v1/search?${params}`,
+  {
+    headers: {
+      "X-API-Key": process.env.BHUMI_API_KEY,
+    },
+  }
+);
+
+if (!response.ok) throw new Error("Bhumi search failed");
+const { data, meta } = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://api.bhumifarms.co/v1/search",
+    params={
+        "lat": "33.08",
+        "lng": "-96.54",
+        "radius": "25",
+        "products": "grass-fed beef,pastured eggs",
+    },
+    headers={
+        "X-API-Key": "bh_live_your_key_here",
+    },
+    timeout=10,
+)
+
+response.raise_for_status()
+payload = response.json()
+farms = payload["data"]
+```
+
+</CodeGroup>
+
+## Example response
+
+```json
+{
+  "data": [
+    {
+      "id": "farm_abc123",
+      "name": "Prairie Farmstead",
+      "city": "Sherman",
+      "state": "TX",
+      "lat": 33.635,
+      "lng": -96.609,
+      "place_type": "farm",
+      "products": ["grass-fed beef", "pastured eggs", "bacon"],
+      "categories": ["meat", "eggs"],
+      "distance_mi": 12.4
+    }
+  ],
+  "meta": {
+    "count": 20,
+    "total": null,
+    "page": 1,
+    "per_page": 20,
+    "has_more": true
+  },
+  "links": {
+    "self": "/api/v1/search?page=1&per_page=20",
+    "next": "/api/v1/search?page=2&per_page=20"
+  }
+}
+```
+
+On the **paid tier**, each farm object also includes: `address`, `zip`, `phone`, `website`, `email`, `description`, `certifications`, `practices`, `delivery_options`, `quality_score`, `quality_tier`, `google_rating`, `image_url`, `hours_json`, and more.
+
+## Response fields
+
+<ResponseField name="id" type="string">
+  Unique farm identifier.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Farm display name.
+</ResponseField>
+
+<ResponseField name="city" type="string">
+  City where the farm is located.
+</ResponseField>
+
+<ResponseField name="state" type="string">
+  Two-letter US state abbreviation.
+</ResponseField>
+
+<ResponseField name="lat" type="number">
+  Farm latitude.
+</ResponseField>
+
+<ResponseField name="lng" type="number">
+  Farm longitude.
+</ResponseField>
+
+<ResponseField name="place_type" type="string">
+  Classification of the farm operation. Common values: `farm`, `ranch`, `market`, `csa`.
+</ResponseField>
+
+<ResponseField name="products" type="string[]">
+  Array of product names offered by the farm.
+</ResponseField>
+
+<ResponseField name="categories" type="string[]">
+  Array of product category names.
+</ResponseField>
+
+<ResponseField name="distance_mi" type="number">
+  Distance in miles from the provided `lat`/`lng` origin, rounded to one decimal place.
+</ResponseField>

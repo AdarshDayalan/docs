@@ -1,0 +1,157 @@
+---
+title: "MCP Setup"
+description: "Connect Bhumi's local farm data to AI assistants using the Model Context Protocol."
+---
+
+The Bhumi MCP server lets AI assistants like Claude query farm data, search by location, and browse products through natural conversation — no REST calls required from you.
+
+The server is **hosted** at `mcp.bhumifarms.co`. There is nothing to install or run locally.
+
+## Prerequisites
+
+- A Bhumi API key. See [Authentication](/developers/authentication) if you don't have one yet.
+- An MCP-compatible AI client (Claude Desktop or Claude Code).
+
+## Configure your AI client
+
+<Steps>
+  <Step title="Get your API key">
+    Sign in at [console.bhumifarms.co](https://console.bhumifarms.co) and copy your `bh_live_...` key.
+  </Step>
+
+  <Step title="Add Bhumi to your client config">
+    The configuration format is the same for both Claude Desktop and Claude Code. Replace `bh_live_your_api_key_here` with your actual key.
+
+    <Tabs>
+      <Tab title="Claude Desktop">
+        Open the Claude Desktop config file for your operating system:
+
+        - **macOS**: `~/.config/claude/claude_desktop_config.json`
+        - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+
+        Add a `bhumi` entry under `mcpServers`:
+
+        ```json
+        {
+          "mcpServers": {
+            "bhumi": {
+              "url": "https://mcp.bhumifarms.co/mcp",
+              "headers": {
+                "X-API-Key": "bh_live_your_api_key_here"
+              }
+            }
+          }
+        }
+        ```
+
+        Save the file, then **restart Claude Desktop** for the change to take effect.
+      </Tab>
+      <Tab title="Claude Code">
+        Create or edit `.mcp.json` in your project root:
+
+        ```json
+        {
+          "mcpServers": {
+            "bhumi": {
+              "url": "https://mcp.bhumifarms.co/mcp",
+              "headers": {
+                "X-API-Key": "bh_live_your_api_key_here"
+              }
+            }
+          }
+        }
+        ```
+
+        <Note>
+          `.mcp.json` is project-scoped. Commit it to your repository if you want all team members to have access to the Bhumi tools automatically (but do not commit your actual key — use a placeholder and set the real value through your secrets manager or a `.env` file).
+        </Note>
+      </Tab>
+      <Tab title="SSE fallback">
+        Some older MCP clients do not support the StreamableHTTP transport. Use the SSE endpoint instead:
+
+        ```json
+        {
+          "mcpServers": {
+            "bhumi": {
+              "url": "https://mcp.bhumifarms.co/sse",
+              "headers": {
+                "X-API-Key": "bh_live_your_api_key_here"
+              }
+            }
+          }
+        }
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+
+  <Step title="Verify the connection">
+    After restarting your client, try one of these prompts to confirm the integration is working:
+
+    - *"How many farms does Bhumi have?"*
+    - *"Find farms near Portland, Oregon that sell raw milk"*
+    - *"What products are available in Wyoming?"*
+
+    If the MCP server is connected, Claude will call the appropriate Bhumi tool and return live data.
+  </Step>
+</Steps>
+
+## Endpoints
+
+The Bhumi MCP server exposes two transport endpoints:
+
+| Endpoint | Transport | Notes |
+|---|---|---|
+| `https://mcp.bhumifarms.co/mcp` | StreamableHTTP | Recommended for modern MCP clients |
+| `https://mcp.bhumifarms.co/sse` | Server-Sent Events | Fallback for older clients |
+
+Both endpoints require an `X-API-Key` header with your Bhumi API key.
+
+## Authentication
+
+All requests to the MCP server are authenticated with your Bhumi API key passed via the `X-API-Key` header in the config above. Your daily rate limit and usage are tracked per key, the same as direct REST API calls.
+
+<Warning>
+  Do not share your API key. If it is exposed, revoke it immediately from the [Developer Console](https://console.bhumifarms.co) and create a new one.
+</Warning>
+
+## Available tools
+
+The hosted server exposes the following public read-only tools:
+
+| Tool | Description |
+|---|---|
+| `search_farms` | Search farms by location, products, certifications, or text query |
+| `get_farm` | Get a detailed farm profile by ID |
+| `list_products` | List all product types available on the platform, optionally filtered by state |
+| `get_stats` | Get live platform statistics (total farms, states covered, top products) |
+| `find_food` | Product-first search — find farms near you that carry a specific item |
+| `get_farm_products` | List all products for a specific farm, with pricing and stock info |
+| `check_availability` | Check whether a specific product is in stock at a specific farm |
+| `nearby_categories` | Discover what food is available near a location |
+| `compare_product_prices` | Compare prices for a product across farms in an area |
+| `get_area_delivery` | Get delivery and pickup statistics for farms in a geographic area |
+| `find_farm_differentiators` | Analyze what makes a farm unique compared to nearby farms |
+| `get_nearby_competitors` | Find farms selling overlapping products with a given farm |
+| `get_farm_hours` | Get a farm's operating hours and current open/closed status |
+
+The server also exposes two MCP resources:
+
+| Resource URI | Description |
+|---|---|
+| `bhumi://stats` | Live platform statistics |
+| `bhumi://farm/{id}` | Full farm profile by ID |
+
+## Troubleshooting
+
+**Claude says it doesn't have access to Bhumi tools**
+
+Confirm that you restarted the client after editing the config file. Check that the JSON is valid (no trailing commas, correct bracket nesting).
+
+**Requests fail with 401**
+
+Verify your API key is correct and active. You can check your keys in the [Developer Console](https://console.bhumifarms.co).
+
+**Requests fail with 429**
+
+You have exceeded your daily request limit. Limits reset at midnight UTC. See [Pricing](/developers/pricing) for plan details.

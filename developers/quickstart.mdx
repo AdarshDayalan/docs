@@ -1,0 +1,190 @@
+---
+title: "Developer Quick Start"
+description: "Go from zero to your first Bhumi API response in under five minutes."
+---
+
+This guide walks you through getting an API key, making your first request, and understanding the response shape.
+
+## Prerequisites
+
+- A Bhumi API key. If you don't have one yet, see [Authentication](/developers/authentication).
+- Any HTTP client (curl, a browser fetch, `requests` for Python, etc.)
+
+## Step-by-step
+
+<Steps>
+  <Step title="Get your API key">
+    Sign up at [console.bhumifarms.co](https://console.bhumifarms.co) to create a free key. Your key will look like:
+
+    ```
+    bh_live_a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4
+    ```
+
+    Store it in an environment variable rather than hardcoding it in your source:
+
+    ```bash
+    export BHUMI_API_KEY="bh_live_your_key_here"
+    ```
+  </Step>
+
+  <Step title="Make your first search request">
+    The `/v1/search` endpoint finds farms near a geographic coordinate. Pass `lat`, `lng`, and `radius` (in miles), and include your key in the `X-API-Key` header.
+
+    <CodeGroup>
+      ```bash curl
+      curl "https://api.bhumifarms.co/v1/search?lat=33.08&lng=-96.54&radius=25" \
+        -H "X-API-Key: $BHUMI_API_KEY"
+      ```
+
+      ```javascript JavaScript
+      const res = await fetch(
+        "https://api.bhumifarms.co/v1/search?" +
+          new URLSearchParams({
+            lat: "33.08",
+            lng: "-96.54",
+            radius: "25",
+          }),
+        {
+          headers: {
+            "X-API-Key": process.env.BHUMI_API_KEY,
+          },
+        }
+      );
+
+      if (!res.ok) throw new Error(`Bhumi error: ${res.status}`);
+
+      const { data, meta } = await res.json();
+      console.log(`Found ${meta.count} farms nearby`);
+      ```
+
+      ```python Python
+      import os
+      import requests
+
+      res = requests.get(
+          "https://api.bhumifarms.co/v1/search",
+          params={
+              "lat": "33.08",
+              "lng": "-96.54",
+              "radius": "25",
+          },
+          headers={
+              "X-API-Key": os.environ["BHUMI_API_KEY"],
+          },
+          timeout=10,
+      )
+
+      res.raise_for_status()
+      payload = res.json()
+      print(f"Found {payload['meta']['count']} farms nearby")
+      ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Filter by product">
+    Add a `products` query parameter (comma-separated) to narrow results to farms that carry specific items:
+
+    <CodeGroup>
+      ```bash curl
+      curl "https://api.bhumifarms.co/v1/search?lat=33.08&lng=-96.54&radius=25&products=grass-fed%20beef,pastured%20eggs" \
+        -H "X-API-Key: $BHUMI_API_KEY"
+      ```
+
+      ```javascript JavaScript
+      const res = await fetch(
+        "https://api.bhumifarms.co/v1/search?" +
+          new URLSearchParams({
+            lat: "33.08",
+            lng: "-96.54",
+            radius: "25",
+            products: "grass-fed beef,pastured eggs",
+          }),
+        {
+          headers: { "X-API-Key": process.env.BHUMI_API_KEY },
+        }
+      );
+
+      const { data, meta } = await res.json();
+      ```
+
+      ```python Python
+      res = requests.get(
+          "https://api.bhumifarms.co/v1/search",
+          params={
+              "lat": "33.08",
+              "lng": "-96.54",
+              "radius": "25",
+              "products": "grass-fed beef,pastured eggs",
+          },
+          headers={"X-API-Key": os.environ["BHUMI_API_KEY"]},
+          timeout=10,
+      )
+
+      payload = res.json()
+      ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Read the response">
+    All search endpoints return the same envelope shape: a `data` array of farm objects and a `meta` pagination object.
+
+    ```json
+    {
+      "data": [
+        {
+          "id": "farm_abc123",
+          "name": "Prairie Farmstead",
+          "city": "Sherman",
+          "state": "TX",
+          "lat": 33.635,
+          "lng": -96.609,
+          "products": [
+            "grass-fed beef",
+            "pasture-raised chicken",
+            "pastured eggs"
+          ],
+          "certifications": ["USDA Organic"],
+          "quality_score": 87,
+          "place_type": "farm",
+          "distance_mi": 12.4,
+          "delivery_options": [
+            "on-farm pickup",
+            "local delivery"
+          ],
+          "website": "https://prairiefarmstead.com"
+        }
+      ],
+      "meta": {
+        "count": 20,
+        "page": 1,
+        "per_page": 20,
+        "has_more": true
+      }
+    }
+    ```
+
+    Key fields in each farm object:
+
+    | Field | Type | Description |
+    |---|---|---|
+    | `id` | string | Unique farm identifier |
+    | `name` | string | Farm name |
+    | `city`, `state` | string | Location |
+    | `lat`, `lng` | number | Coordinates |
+    | `products` | string[] | Product types carried by this farm |
+    | `certifications` | string[] | e.g. `"USDA Organic"` |
+    | `quality_score` | number | 0–100 quality signal (Pro tier) |
+    | `place_type` | string | `"farm"`, `"market"`, `"ranch"`, `"CSA"`, etc. |
+    | `distance_mi` | number | Distance from your search center |
+    | `delivery_options` | string[] | Pickup and delivery methods |
+    | `website` | string | Farm website URL |
+
+    When `meta.has_more` is `true`, request the next page with `?page=2`.
+  </Step>
+</Steps>
+
+## What's next
+
+- Browse the full [endpoint reference](/api/overview) for all available routes and query parameters.
+- Connect an AI assistant using the [MCP server](/developers/mcp-setup).
+- Review [pricing and rate limits](/developers/pricing) before shipping to production.

@@ -1,0 +1,341 @@
+---
+title: "Farms"
+description: "List farms with filters using GET /v1/farms, or retrieve a single farm profile with GET /v1/farms/:id."
+---
+
+The farms endpoints let you browse the full farm dataset with filtering and sorting, or look up a specific farm by its ID.
+
+## List farms
+
+```
+GET https://api.bhumifarms.co/v1/farms
+```
+
+Returns a paginated list of farms. On page 1, the response includes a `meta.total` count of all matching records. Subsequent pages omit `meta.total` to avoid the overhead of a repeated full count query.
+
+### Parameters
+
+<ParamField query="state" type="string">
+  Filter by US state. Case-insensitive. Accepts both full names and abbreviations (e.g., `TX` or `Texas`).
+</ParamField>
+
+<ParamField query="place_type" type="string">
+  Filter by place type. Common values: `farm`, `ranch`, `market`, `csa`. Must be an exact match.
+</ParamField>
+
+<ParamField query="products" type="string">
+  Comma-separated product names. Returns farms carrying at least one of the listed products. Example: `raw milk,pastured pork`.
+</ParamField>
+
+<ParamField query="categories" type="string">
+  Comma-separated category names. Returns farms with at least one matching category. Example: `dairy,eggs`.
+</ParamField>
+
+<ParamField query="certifications" type="string">
+  Comma-separated certification names. Returns farms holding at least one of the listed certifications. Example: `USDA Organic`.
+</ParamField>
+
+<ParamField query="q" type="string">
+  Free-text search matched against farm name, city, and state. Maximum 120 characters.
+</ParamField>
+
+<ParamField query="sort" type="string" default="quality">
+  Sort order for results. Accepted values:
+
+  - `quality` — Sort by quality score descending (default).
+  - `name` — Sort alphabetically by farm name ascending.
+  - `rating` — Sort by Google rating descending; farms without a rating appear last.
+</ParamField>
+
+<ParamField query="page" type="number" default="1">
+  Page number. Minimum `1`.
+</ParamField>
+
+<ParamField query="per_page" type="number" default="20">
+  Results per page. Minimum `1`, maximum `100`.
+</ParamField>
+
+### Example request
+
+<CodeGroup>
+
+```bash cURL
+curl "https://api.bhumifarms.co/v1/farms?state=TX&products=raw%20milk&sort=quality&per_page=10" \
+  -H "X-API-Key: bh_live_your_key_here"
+```
+
+```javascript JavaScript
+const params = new URLSearchParams({
+  state: "TX",
+  products: "raw milk",
+  sort: "quality",
+  per_page: "10",
+});
+
+const response = await fetch(
+  `https://api.bhumifarms.co/v1/farms?${params}`,
+  { headers: { "X-API-Key": process.env.BHUMI_API_KEY } }
+);
+
+const { data, meta } = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://api.bhumifarms.co/v1/farms",
+    params={
+        "state": "TX",
+        "products": "raw milk",
+        "sort": "quality",
+        "per_page": 10,
+    },
+    headers={"X-API-Key": "bh_live_your_key_here"},
+    timeout=10,
+)
+payload = response.json()
+```
+
+</CodeGroup>
+
+### Example response
+
+```json
+{
+  "data": [
+    {
+      "id": "farm_xyz789",
+      "name": "Lone Star Creamery",
+      "city": "Waco",
+      "state": "TX",
+      "lat": 31.549,
+      "lng": -97.147,
+      "place_type": "farm",
+      "products": ["raw milk", "aged cheddar", "butter"],
+      "categories": ["dairy"]
+    }
+  ],
+  "meta": {
+    "count": 10,
+    "total": 47,
+    "page": 1,
+    "per_page": 10,
+    "has_more": true
+  },
+  "links": {
+    "self": "/api/v1/farms?page=1&per_page=10",
+    "next": "/api/v1/farms?page=2&per_page=10"
+  }
+}
+```
+
+<Note>
+`meta.total` is only populated on page 1 requests. On page 2 and beyond, it is returned as `null`.
+</Note>
+
+---
+
+## Get a farm by ID
+
+```
+GET https://api.bhumifarms.co/v1/farms/:id
+```
+
+Returns the full profile for a single farm. On the paid tier, the response includes a nested `product_listings` array.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The farm's unique identifier. Must be at least 10 characters. Example: `farm_abc123`.
+</ParamField>
+
+### Example request
+
+<CodeGroup>
+
+```bash cURL
+curl "https://api.bhumifarms.co/v1/farms/farm_abc123" \
+  -H "X-API-Key: bh_live_your_key_here"
+```
+
+```javascript JavaScript
+const response = await fetch(
+  "https://api.bhumifarms.co/v1/farms/farm_abc123",
+  { headers: { "X-API-Key": process.env.BHUMI_API_KEY } }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://api.bhumifarms.co/v1/farms/farm_abc123",
+    headers={"X-API-Key": "bh_live_your_key_here"},
+    timeout=10,
+)
+farm = response.json()["data"]
+```
+
+</CodeGroup>
+
+### Example response (free tier)
+
+```json
+{
+  "data": {
+    "id": "farm_abc123",
+    "name": "Prairie Farmstead",
+    "city": "Sherman",
+    "state": "TX",
+    "lat": 33.635,
+    "lng": -96.609,
+    "place_type": "farm",
+    "products": ["grass-fed beef", "pastured eggs", "bacon"],
+    "categories": ["meat", "eggs"]
+  }
+}
+```
+
+### Example response (paid tier)
+
+```json
+{
+  "data": {
+    "id": "farm_abc123",
+    "name": "Prairie Farmstead",
+    "city": "Sherman",
+    "state": "TX",
+    "lat": 33.635,
+    "lng": -96.609,
+    "place_type": "farm",
+    "products": ["grass-fed beef", "pastured eggs", "bacon"],
+    "categories": ["meat", "eggs"],
+    "address": "1420 County Road 412, Sherman, TX 75090",
+    "zip": "75090",
+    "phone": "+19405551234",
+    "website": "https://prairiefarmstead.com",
+    "email": "hello@prairiefarmstead.com",
+    "description": "Family-run regenerative farm raising cattle and laying hens on native pasture.",
+    "farmer_name": "Sarah and Tom Holt",
+    "certifications": ["USDA Organic", "Animal Welfare Approved"],
+    "practices": ["rotational grazing", "no-till", "composting"],
+    "delivery_options": ["on-farm pickup", "local delivery"],
+    "quality_score": 87,
+    "quality_tier": "high",
+    "quality_tier_label": "High Quality",
+    "google_rating": 4.8,
+    "google_review_count": 42,
+    "image_url": "https://cdn.bhumifarms.co/farms/farm_abc123/hero.jpg",
+    "hours_json": {
+      "saturday": "9:00 AM – 1:00 PM",
+      "sunday": "closed"
+    },
+    "payment_methods": ["cash", "venmo", "credit card"],
+    "founded_year": 2014,
+    "product_listings": [
+      {
+        "id": "prod_001",
+        "name": "Grass-Fed Ground Beef",
+        "price": 9.5,
+        "unit": "lb",
+        "category": "meat",
+        "in_stock": true
+      },
+      {
+        "id": "prod_002",
+        "name": "Pastured Eggs",
+        "price": 7.0,
+        "unit": "dozen",
+        "category": "eggs",
+        "in_stock": true
+      }
+    ]
+  }
+}
+```
+
+### Response fields
+
+<ResponseField name="id" type="string">
+  Unique farm identifier.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Farm display name.
+</ResponseField>
+
+<ResponseField name="city" type="string">
+  City where the farm is located.
+</ResponseField>
+
+<ResponseField name="state" type="string">
+  Two-letter US state abbreviation.
+</ResponseField>
+
+<ResponseField name="lat" type="number">
+  Farm latitude.
+</ResponseField>
+
+<ResponseField name="lng" type="number">
+  Farm longitude.
+</ResponseField>
+
+<ResponseField name="place_type" type="string">
+  Operation classification: `farm`, `ranch`, `market`, `csa`, or similar.
+</ResponseField>
+
+<ResponseField name="products" type="string[]">
+  Array of product names offered by the farm.
+</ResponseField>
+
+<ResponseField name="categories" type="string[]">
+  Array of product category names.
+</ResponseField>
+
+<ResponseField name="quality_score" type="number">
+  Numeric quality score from 0–100. **Paid tier only.**
+</ResponseField>
+
+<ResponseField name="certifications" type="string[]">
+  Array of certification names. **Paid tier only.**
+</ResponseField>
+
+<ResponseField name="practices" type="string[]">
+  Array of farming practice labels (e.g., `rotational grazing`, `no-till`). **Paid tier only.**
+</ResponseField>
+
+<ResponseField name="delivery_options" type="string[]">
+  Available delivery or pickup modes (e.g., `on-farm pickup`, `local delivery`, `CSA share`). **Paid tier only.**
+</ResponseField>
+
+<ResponseField name="hours_json" type="object">
+  Operating hours keyed by day of week. **Paid tier only.**
+</ResponseField>
+
+<ResponseField name="product_listings" type="object[]">
+  Nested list of individual product listings. **Paid tier only, single-farm endpoint only.**
+
+  <Expandable title="product_listings properties">
+    <ResponseField name="id" type="string">
+      Product listing identifier.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      Product name.
+    </ResponseField>
+    <ResponseField name="price" type="number">
+      Price in USD.
+    </ResponseField>
+    <ResponseField name="unit" type="string">
+      Unit of measure (e.g., `lb`, `dozen`, `each`, `quart`).
+    </ResponseField>
+    <ResponseField name="category" type="string">
+      Product category.
+    </ResponseField>
+    <ResponseField name="in_stock" type="boolean">
+      Whether the product is currently available.
+    </ResponseField>
+  </Expandable>
+</ResponseField>

@@ -1,0 +1,131 @@
+---
+title: "API Overview"
+description: "Base URL, authentication, response format, rate limits, available endpoints, and tier differences for the Bhumi REST API."
+---
+
+The Bhumi REST API gives you programmatic access to a dataset of verified local farms across the United States. You can search by location, filter by products, certifications, and place type, retrieve full farm profiles, and pull platform-level statistics.
+
+## Base URL
+
+All requests go to:
+
+```
+https://api.bhumifarms.co
+```
+
+There is no versioning prefix on the base URL. Each endpoint includes its own version segment (e.g., `/v1/search`).
+
+## Authentication
+
+Every request must include your API key in the `X-API-Key` header.
+
+```bash
+X-API-Key: bh_live_your_key_here
+```
+
+<Warning>
+Never expose your API key in client-side code or public repositories. Use environment variables to manage keys in your application.
+</Warning>
+
+If the key is missing or invalid, the API returns `401 Unauthorized`. If the key is valid but does not have permission for the requested operation, it returns `403 Forbidden`.
+
+## Response envelope
+
+List endpoints (`/v1/farms`, `/v1/search`) wrap results in a consistent envelope:
+
+```json
+{
+  "data": [...],
+  "meta": {
+    "count": 20,
+    "total": 142,
+    "page": 1,
+    "per_page": 20,
+    "has_more": true
+  },
+  "links": {
+    "self": "/api/v1/farms?page=1&per_page=20",
+    "next": "/api/v1/farms?page=2&per_page=20"
+  }
+}
+```
+
+<ResponseField name="data" type="object[]">
+  Array of farm or search result objects.
+</ResponseField>
+
+<ResponseField name="meta" type="object">
+  <Expandable title="meta properties">
+    <ResponseField name="meta.count" type="number">
+      Number of items in this page's `data` array.
+    </ResponseField>
+    <ResponseField name="meta.total" type="number | null">
+      Total matching records across all pages. Returned only on page 1 of list endpoints; `null` on subsequent pages and all search requests.
+    </ResponseField>
+    <ResponseField name="meta.page" type="number">
+      Current page number.
+    </ResponseField>
+    <ResponseField name="meta.per_page" type="number">
+      Page size requested.
+    </ResponseField>
+    <ResponseField name="meta.has_more" type="boolean">
+      Whether additional pages exist beyond the current one.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="links" type="object">
+  Convenience links for the current and next page. `links.next` is omitted when `has_more` is `false`.
+</ResponseField>
+
+Single-resource endpoints (`/v1/farms/:id`, `/v1/stats`) use a simpler envelope with no `meta` or `links`:
+
+```json
+{
+  "data": { ... }
+}
+```
+
+## Rate limit headers
+
+Every response includes rate limit information:
+
+| Header | Description |
+|--------|-------------|
+| `X-RateLimit-Limit` | Total requests allowed in the current window for your plan. |
+| `X-RateLimit-Remaining` | Requests remaining in the current window. |
+
+When `X-RateLimit-Remaining` reaches `0`, subsequent requests return `429 Too Many Requests`. Use these headers proactively to pace your request rate and avoid hitting the limit.
+
+## Available endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/v1/search` | Geo-radius farm search by latitude and longitude. |
+| `GET` | `/v1/farms` | List and filter farms by state, products, certifications, and more. |
+| `GET` | `/v1/farms/:id` | Retrieve a single farm's full profile. |
+| `GET` | `/v1/stats` | Platform-level counts, coverage, and top product data. |
+
+## Tier differences
+
+Your API key is scoped to either the **free** or **paid** tier. The tier controls which fields are returned on farm objects.
+
+### Free tier fields
+
+Free tier responses include the core discovery fields:
+
+`id`, `name`, `city`, `state`, `lat`, `lng`, `place_type`, `products`, `categories`
+
+For search results, `distance_mi` is also included.
+
+### Paid tier fields
+
+Paid tier responses include all free fields plus:
+
+`address`, `zip`, `phone`, `website`, `email`, `description`, `story`, `farmer_name`, `tagline`, `certifications`, `practices`, `delivery_options`, `images`, `image_url`, `farmer_photo_url`, `google_rating`, `google_review_count`, `quality_tier`, `quality_score`, `quality_tier_label`, `verification_status`, `hours_json`, `payment_methods`, `price_range`, `founded_year`
+
+In addition, `GET /v1/farms/:id` on the paid tier includes a nested `product_listings` array with individual product entries (id, name, price, unit, category, in_stock).
+
+<Note>
+If a field appears as `null` rather than missing from the response, it means the farm exists in the dataset but that particular attribute has not been collected yet.
+</Note>

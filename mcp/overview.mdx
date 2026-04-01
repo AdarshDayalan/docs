@@ -1,0 +1,147 @@
+---
+title: "MCP Overview"
+description: "Connect Bhumi's Local Food Graph to any AI assistant using the Model Context Protocol. No local installation required."
+---
+
+The Bhumi MCP server lets you query 13,700+ local farms directly from an AI assistant using natural language. Ask about farm locations, product availability, pricing, hours, and more — and the AI will call the right tools and surface structured answers from Bhumi's data.
+
+## What is the Bhumi MCP server?
+
+The Bhumi MCP server exposes Bhumi's farm data as [Model Context Protocol](https://modelcontextprotocol.io) tools and resources. When you connect it to an AI client (Claude Desktop, Cursor, etc.), the AI can:
+
+- Search for farms by location, product, or certification
+- Look up farm details, hours, and product listings
+- Discover what food is available near any address
+- Compare prices across multiple farms
+- Analyze what makes a farm unique in its area
+
+You write a natural language prompt. The AI resolves it to one or more MCP tool calls. You get structured, real-time answers from Bhumi's database.
+
+## Hosted — no local setup
+
+The Bhumi MCP server is hosted at `mcp.bhumifarms.co`. You do not need to install anything locally, clone a repo, or manage database credentials. Point your AI client at the endpoint, add your API key, and you are ready to go.
+
+## Endpoints
+
+| Endpoint | Transport | Use |
+|----------|-----------|-----|
+| `https://mcp.bhumifarms.co/mcp` | StreamableHTTP (POST) | Recommended for all modern MCP clients |
+| `https://mcp.bhumifarms.co/sse` | SSE (GET) | Fallback for older MCP clients |
+| `https://mcp.bhumifarms.co/health` | HTTP (GET) | Health check — returns server status and version |
+
+<Tip>
+Use the StreamableHTTP endpoint (`/mcp`) unless your MCP client documentation specifically instructs you to use SSE.
+</Tip>
+
+## Authentication
+
+Every request must include a Bhumi API key in the `X-API-Key` header. You configure this once in your AI client — the client sends it automatically on every tool call.
+
+```
+X-API-Key: bh_live_your_api_key_here
+```
+
+Get your key from the [Bhumi Developer Console](https://console.bhumifarms.co). No credit card is required for the free tier.
+
+Rate limit headers are returned with every response:
+
+```
+X-RateLimit-Limit: 100
+X-RateLimit-Remaining: 97
+```
+
+Limits reset daily at midnight UTC.
+
+## Tier limits
+
+<CardGroup cols={2}>
+  <Card title="Free tier">
+    100 requests/day. Access to 4 read-only tools. No credit card required.
+  </Card>
+  <Card title="Paid tier">
+    10,000+ requests/day. All 13 public tools. Usage-based billing. Priority support.
+  </Card>
+</CardGroup>
+
+<Note>
+The free tier gives access to `search_farms`, `get_farm`, `list_products`, and `get_stats`. Upgrade to access all tools including `find_food`, `compare_product_prices`, `nearby_categories`, and more.
+</Note>
+
+## Quick setup
+
+<Steps>
+  <Step title="Get your API key">
+    Sign up at [console.bhumifarms.co](https://console.bhumifarms.co) to receive a `bh_live_...` API key. The free tier requires no credit card.
+  </Step>
+  <Step title="Configure your AI client">
+    Add the Bhumi server to your client's MCP configuration. The exact file location depends on your client.
+
+    <CodeGroup>
+
+    ```json Claude Desktop
+    // ~/.config/claude/claude_desktop_config.json (macOS)
+    // %APPDATA%\Claude\claude_desktop_config.json (Windows)
+
+    {
+      "mcpServers": {
+        "bhumi": {
+          "url": "https://mcp.bhumifarms.co/mcp",
+          "headers": {
+            "X-API-Key": "bh_live_your_api_key_here"
+          }
+        }
+      }
+    }
+    ```
+
+    ```json Claude Code
+    // .mcp.json in your project root
+
+    {
+      "mcpServers": {
+        "bhumi": {
+          "url": "https://mcp.bhumifarms.co/mcp",
+          "headers": {
+            "X-API-Key": "bh_live_your_api_key_here"
+          }
+        }
+      }
+    }
+    ```
+
+    ```json SSE fallback
+    // For MCP clients that don't support StreamableHTTP
+
+    {
+      "mcpServers": {
+        "bhumi": {
+          "url": "https://mcp.bhumifarms.co/sse",
+          "headers": {
+            "X-API-Key": "bh_live_your_api_key_here"
+          }
+        }
+      }
+    }
+    ```
+
+    </CodeGroup>
+  </Step>
+  <Step title="Restart and verify">
+    Restart your AI client and try one of these prompts to confirm the connection is working:
+
+    - "How many farms does Bhumi have?"
+    - "Find farms near Portland, Oregon that sell raw milk"
+    - "What products are available in Wyoming?"
+  </Step>
+</Steps>
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="Tools reference" icon="wrench" href="/mcp/read-tools">
+    Full parameter reference and examples for all 13 MCP tools.
+  </Card>
+  <Card title="MCP resources" icon="database" href="/mcp/resources">
+    Read-only data resources AI assistants can access contextually.
+  </Card>
+</CardGroup>

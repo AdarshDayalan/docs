@@ -1,0 +1,128 @@
+---
+title: "Stats"
+description: "Retrieve platform-level counts, geographic coverage, and top product data with GET /v1/stats."
+---
+
+The `/v1/stats` endpoint returns a single aggregated snapshot of the entire Bhumi dataset. Use it to display platform coverage, build dashboards, or power data-driven landing pages.
+
+```
+GET https://api.bhumifarms.co/v1/stats
+```
+
+This endpoint requires authentication but accepts no query parameters. Results are cached server-side for one hour.
+
+## Example request
+
+<CodeGroup>
+
+```bash cURL
+curl "https://api.bhumifarms.co/v1/stats" \
+  -H "X-API-Key: bh_live_your_key_here"
+```
+
+```javascript JavaScript
+const response = await fetch("https://api.bhumifarms.co/v1/stats", {
+  headers: { "X-API-Key": process.env.BHUMI_API_KEY },
+});
+
+const { data } = await response.json();
+console.log(`${data.total_farms} farms across ${data.states_covered} states`);
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    "https://api.bhumifarms.co/v1/stats",
+    headers={"X-API-Key": "bh_live_your_key_here"},
+    timeout=10,
+)
+data = response.json()["data"]
+print(f"{data['total_farms']} farms, {data['states_covered']} states covered")
+```
+
+</CodeGroup>
+
+## Example response
+
+```json
+{
+  "data": {
+    "total_farms": 4821,
+    "total_products": 312,
+    "states_covered": 47,
+    "delivery_enabled_farms": 1093,
+    "place_types": {
+      "farm": 3105,
+      "ranch": 642,
+      "market": 489,
+      "csa": 301,
+      "orchard": 174,
+      "greenhouse": 68,
+      "apiary": 42
+    },
+    "top_products": [
+      { "name": "pastured eggs", "count": 1842 },
+      { "name": "honey", "count": 1654 },
+      { "name": "grass-fed beef", "count": 1421 },
+      { "name": "tomatoes", "count": 1308 },
+      { "name": "sweet corn", "count": 1102 },
+      { "name": "pastured pork", "count": 987 },
+      { "name": "raw milk", "count": 743 },
+      { "name": "apples", "count": 698 },
+      { "name": "leafy greens", "count": 651 },
+      { "name": "blueberries", "count": 589 }
+    ]
+  }
+}
+```
+
+## Response fields
+
+<ResponseField name="total_farms" type="number">
+  Total number of farms in the dataset with valid geographic coordinates.
+</ResponseField>
+
+<ResponseField name="total_products" type="number">
+  Count of distinct product types listed across all farms in the dataset.
+</ResponseField>
+
+<ResponseField name="states_covered" type="number">
+  Number of distinct US states represented in the dataset.
+</ResponseField>
+
+<ResponseField name="delivery_enabled_farms" type="number">
+  Number of farms with at least one active delivery option (local delivery, CSA, or online ordering).
+</ResponseField>
+
+<ResponseField name="place_types" type="object">
+  A breakdown of farm counts by place type. Keys are place type strings (e.g., `farm`, `ranch`, `market`) and values are the integer count of farms with that classification.
+
+  <Expandable title="place_types example">
+    ```json
+    {
+      "farm": 3105,
+      "ranch": 642,
+      "market": 489,
+      "csa": 301
+    }
+    ```
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="top_products" type="object[]">
+  The top 10 products by farm count across the platform. Each entry contains a product name and the number of farms that carry it.
+
+  <Expandable title="top_products item properties">
+    <ResponseField name="name" type="string">
+      Product name.
+    </ResponseField>
+    <ResponseField name="count" type="number">
+      Number of farms in the dataset that carry this product.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<Note>
+Stats are cached for one hour. The numbers reflect the state of the dataset at the time the cache was last populated, not real-time updates.
+</Note>

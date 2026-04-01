@@ -1,0 +1,133 @@
+---
+title: "Quick Start"
+description: "Get up and running with Bhumi in minutes — whether you're a consumer, farmer, or developer."
+---
+
+Choose the path that matches how you're using Bhumi.
+
+<Tabs>
+  <Tab title="Developer">
+    ## Developer Quick Start
+
+    Make your first API request in 3 minutes.
+
+    <Steps>
+      <Step title="Get an API key">
+        Sign up at [console.bhumifarms.co](https://console.bhumifarms.co) to create a free API key. Your key looks like `bh_live_abc123...`.
+
+        Free tier includes **1,000 requests/day** with no credit card required.
+      </Step>
+      <Step title="Make your first request">
+        Search for farms near any location using latitude, longitude, and a radius.
+
+        <CodeGroup>
+          ```bash curl
+          curl "https://api.bhumifarms.co/v1/search?lat=33.08&lng=-96.54&radius=25" \
+            -H "X-API-Key: bh_live_your_key_here"
+          ```
+
+          ```javascript JavaScript
+          const res = await fetch(
+            "https://api.bhumifarms.co/v1/search?" +
+              new URLSearchParams({
+                lat: "33.08",
+                lng: "-96.54",
+                radius: "25",
+              }),
+            {
+              headers: { "X-API-Key": "bh_live_your_key_here" },
+            }
+          );
+          const { data, meta } = await res.json();
+          ```
+
+          ```python Python
+          import requests
+
+          res = requests.get(
+              "https://api.bhumifarms.co/v1/search",
+              params={"lat": "33.08", "lng": "-96.54", "radius": "25"},
+              headers={"X-API-Key": "bh_live_your_key_here"},
+          )
+          data = res.json()
+          ```
+        </CodeGroup>
+      </Step>
+      <Step title="Read the response">
+        The API returns a `data` array of farm objects and a `meta` pagination object.
+
+        ```json
+        {
+          "data": [
+            {
+              "id": "farm_abc123",
+              "name": "Prairie Farmstead",
+              "city": "Sherman",
+              "state": "TX",
+              "lat": 33.635,
+              "lng": -96.609,
+              "products": ["grass-fed beef", "pastured eggs"],
+              "certifications": ["USDA Organic"],
+              "quality_score": 87,
+              "place_type": "farm",
+              "distance_mi": 12.4
+            }
+          ],
+          "meta": {
+            "count": 20,
+            "page": 1,
+            "per_page": 20,
+            "has_more": true
+          }
+        }
+        ```
+      </Step>
+    </Steps>
+
+    <Note>
+      See the full [Developer Guide](/developers/authentication) and [API Reference](/api/overview) for all available endpoints, filters, and response fields.
+    </Note>
+  </Tab>
+
+  <Tab title="Consumer">
+    ## Consumer Quick Start
+
+    <Steps>
+      <Step title="Open the app">
+        Go to [bhumifarms.co/app](https://bhumifarms.co/app) on your phone or desktop.
+      </Step>
+      <Step title="Allow location">
+        Grant location permission when prompted. The map centers on your current position and shows farms within your area.
+      </Step>
+      <Step title="Discover farms">
+        Browse the map or use filters to narrow results by product type, certifications, or distance. Tap any farm pin to see its profile.
+      </Step>
+      <Step title="Sign in to save favorites">
+        Create a free account at [bhumifarms.co/app/auth](https://bhumifarms.co/app/auth) to save favorite farms and place orders.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Farmer">
+    ## Farmer Quick Start
+
+    <Steps>
+      <Step title="Create an account">
+        Sign up at [bhumifarms.co/farms/auth](https://bhumifarms.co/farms/auth).
+      </Step>
+      <Step title="Create your farm profile">
+        Go to the **Farm Profile** section and fill in your farm name, location, description, certifications, and contact info. This is what consumers see when they find your farm.
+      </Step>
+      <Step title="Add your products">
+        Navigate to **Products** and add each item you sell — name, price, unit, category, and stock status.
+      </Step>
+      <Step title="Go live">
+        Once your profile is complete, your farm appears on the consumer map automatically.
+      </Step>
+    </Steps>
+
+    <Note>
+      See the [Farmer Guide](/farmers/getting-started) for detailed instructions on managing products, handling orders, and using the AI assistant.
+    </Note>
+  </Tab>
+</Tabs>

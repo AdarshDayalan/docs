@@ -1,0 +1,141 @@
+---
+title: "Products"
+description: "How products appear in farm responses, the product listing structure on the paid tier, and the categories and product types available across the platform."
+---
+
+Products in the Bhumi API are represented at two levels: a lightweight `products` array available on all farm objects, and a richer `product_listings` array available on the paid tier when fetching a single farm profile.
+
+## Products array
+
+Every farm object returned by `/v1/farms` and `/v1/search` includes a `products` field — a flat array of product name strings representing what the farm currently offers.
+
+```json
+{
+  "id": "farm_abc123",
+  "name": "Prairie Farmstead",
+  "products": ["grass-fed beef", "pastured eggs", "bacon", "lard"],
+  "categories": ["meat", "eggs"]
+}
+```
+
+You can use this array directly to display what a farm carries, or pass values from it back into the `products` filter parameter on `/v1/search` and `/v1/farms` to find other farms carrying the same item.
+
+### Products as filters
+
+The `products` query parameter on `/v1/search` and `/v1/farms` accepts comma-separated values and performs an overlap match — farms that carry **any** of the listed products are returned.
+
+```
+GET /v1/search?lat=33.08&lng=-96.54&products=raw milk,aged cheddar
+```
+
+Matching is case-insensitive.
+
+## Categories array
+
+The `categories` field groups products into broader types. A farm with `products: ["grass-fed beef", "pastured pork"]` will typically have `categories: ["meat"]`.
+
+Common categories across the platform:
+
+| Category | Example products |
+|----------|-----------------|
+| `meat` | grass-fed beef, pastured pork, lamb, bison |
+| `poultry` | pastured chicken, heritage turkey, duck |
+| `eggs` | pastured eggs, duck eggs, quail eggs |
+| `dairy` | raw milk, aged cheddar, yogurt, butter, kefir |
+| `vegetables` | tomatoes, sweet corn, leafy greens, root vegetables |
+| `fruit` | apples, peaches, berries, melons |
+| `grains` | wheat berries, cornmeal, heirloom grains |
+| `honey` | raw honey, comb honey, infused honey |
+| `herbs` | culinary herbs, medicinal herbs, dried herbs |
+| `flowers` | cut flowers, dried arrangements |
+| `value-added` | jams, sauces, pickles, baked goods |
+
+<Tip>
+Filter by `categories` when you want broader results (any farm selling dairy), and by `products` when you want something specific (only farms with raw milk).
+</Tip>
+
+## Product listings (paid tier)
+
+On the paid tier, `GET /v1/farms/:id` returns a `product_listings` array nested inside the farm object. Each entry is a structured record with pricing, unit, stock status, and category.
+
+```json
+{
+  "data": {
+    "id": "farm_abc123",
+    "name": "Prairie Farmstead",
+    "product_listings": [
+      {
+        "id": "prod_001",
+        "name": "Grass-Fed Ground Beef",
+        "price": 9.50,
+        "unit": "lb",
+        "category": "meat",
+        "in_stock": true
+      },
+      {
+        "id": "prod_002",
+        "name": "Pastured Eggs",
+        "price": 7.00,
+        "unit": "dozen",
+        "category": "eggs",
+        "in_stock": true
+      },
+      {
+        "id": "prod_003",
+        "name": "Beef Tallow",
+        "price": 12.00,
+        "unit": "quart",
+        "category": "value-added",
+        "in_stock": false
+      }
+    ]
+  }
+}
+```
+
+### Product listing fields
+
+<ResponseField name="id" type="string">
+  Unique identifier for this product listing.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  Product name as listed by the farm.
+</ResponseField>
+
+<ResponseField name="price" type="number">
+  Price in US dollars. Represents the cost for one `unit`.
+</ResponseField>
+
+<ResponseField name="unit" type="string">
+  Unit of measure. Common values: `lb`, `oz`, `kg`, `each`, `dozen`, `quart`, `gallon`, `pint`, `bunch`, `bag`, `package`.
+</ResponseField>
+
+<ResponseField name="category" type="string">
+  Product category. Matches the same category vocabulary used in the `categories` array on the farm object.
+</ResponseField>
+
+<ResponseField name="in_stock" type="boolean">
+  Whether this product is currently available for purchase or pickup. `false` does not mean the product is permanently discontinued — availability may be seasonal or depend on harvest timing.
+</ResponseField>
+
+<Warning>
+Product listings are only available on the single-farm endpoint (`GET /v1/farms/:id`) with a paid tier key. They are not included in list or search responses.
+</Warning>
+
+## Place types
+
+Farms are classified by `place_type`, which indicates the nature of the operation. The following place types appear across the platform:
+
+| Value | Description |
+|-------|-------------|
+| `farm` | Traditional farm operation with direct sales. |
+| `ranch` | Primarily livestock and pasture-based operation. |
+| `market` | Farmers market or farm stand with multiple vendors. |
+| `csa` | Community Supported Agriculture subscription operation. |
+| `orchard` | Tree fruit or nut production. |
+| `greenhouse` | Indoor or protected cultivation. |
+| `apiary` | Honey and bee product producer. |
+| `aquaculture` | Fish, shellfish, or aquatic product producer. |
+
+You can filter by `place_type` on `/v1/farms` to narrow results to a specific operation type.

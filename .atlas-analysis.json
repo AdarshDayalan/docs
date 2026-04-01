@@ -1,0 +1,110 @@
+{
+  "projectType": "saas",
+  "projectName": "Bhumi",
+  "projectDescription": "Bhumi is a local farm discovery platform offering a geo-aware consumer app, a farmer dashboard, and a developer API for accessing 13,700+ verified US farms with structured product, certification, and delivery data.",
+  "theme": "luma",
+  "primaryColor": "#88c6a4",
+  "lightColor": "#244c34",
+  "darkColor": "#bfdece",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Docs",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "For Consumers",
+            "pages": [
+              "consumers/discovering-farms",
+              "consumers/favorites-and-orders"
+            ]
+          },
+          {
+            "group": "For Farmers",
+            "pages": [
+              "farmers/getting-started",
+              "farmers/managing-products",
+              "farmers/orders",
+              "farmers/ai-assistant"
+            ]
+          },
+          {
+            "group": "Developer Guide",
+            "pages": [
+              "developers/authentication",
+              "developers/quickstart",
+              "developers/pricing",
+              "developers/mcp-setup"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "REST API",
+            "pages": [
+              "api/overview",
+              "api/search",
+              "api/farms",
+              "api/products",
+              "api/stats",
+              "api/errors"
+            ]
+          },
+          {
+            "group": "MCP Tools",
+            "pages": [
+              "mcp/overview",
+              "mcp/read-tools",
+              "mcp/resources"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Geo-radius farm search across all 50 US states (13,700+ verified farms)",
+    "Structured product data with prices, stock status, and 45+ categories",
+    "12 tracked certifications including USDA Organic",
+    "Quality scores (0–100) for every farm",
+    "Delivery and pickup availability data for 2,400+ farms",
+    "Market intelligence: price comparison, competitor analysis, farm differentiators",
+    "MCP server for AI assistant integration (Claude Desktop, Claude Code)",
+    "Farmer dashboard for listing management, product updates, and order handling",
+    "Consumer map app with location-aware farm discovery and favorites",
+    "Free and Pro API tiers with key management via Developer Console"
+  ],
+  "publicApiSurface": [
+    "GET /v1/farms — list/search farms with filters",
+    "GET /v1/farms/:id — get full farm profile",
+    "GET /v1/search — geo-radius farm search by lat/lng",
+    "GET /v1/stats — platform-level counts and coverage",
+    "POST /v1/keys — create an API key",
+    "GET /v1/keys — list active API keys",
+    "DELETE /v1/keys — revoke an API key",
+    "MCP tool: search_farms",
+    "MCP tool: get_farm",
+    "MCP tool: list_products",
+    "MCP tool: find_food",
+    "MCP tool: get_farm_products",
+    "MCP tool: check_availability",
+    "MCP tool: nearby_categories",
+    "MCP tool: compare_product_prices",
+    "MCP tool: get_area_delivery",
+    "MCP tool: find_farm_differentiators",
+    "MCP tool: get_nearby_competitors",
+    "MCP tool: get_farm_hours",
+    "MCP tool: get_stats",
+    "MCP resource: bhumi://stats",
+    "MCP resource: bhumi://farm/{id}"
+  ]
+}
